@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; worker-src 'self'; img-src 'self' data:; connect-src 'none';">
+  <title>CodeGuard — AI Code Change Validator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="testing.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="CodeGuard home">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 27 7v8c0 7.2-4.8 11.8-11 14C9.8 26.8 5 22.2 5 15V7l11-4Z"/><path d="m11.5 16 3 3 6-7"/></svg></span>
+        <span><strong>codeguard</strong><small>CHANGE VALIDATOR</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">◫</span> Overview</a>
+        <a class="nav-link" href="#compare"><span class="nav-icon">⌘</span> Code comparison</a>
+        <a class="nav-link" href="#results"><span class="nav-icon">☷</span> Test results</a>
+        <a class="nav-link" href="#insights"><span class="nav-icon">✳</span> Rule insights</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="local-card"><span class="online-dot"></span><div><b>Local engine</b><small>Runs privately in your browser</small></div></div>
+        <div class="sidebar-foot">CODEGUARD <span>v1.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Workspace</span><i>/</i><b>Regression lab</b></div>
+        <div class="top-actions">
+          <span class="privacy-pill"><span class="online-dot"></span> LOCAL ONLY</span>
+          <button class="icon-button" id="reset-btn" type="button" title="Reset current demo" aria-label="Reset current demo">↻</button>
+          <div class="avatar" aria-label="CodeGuard">CG</div>
+        </div>
+      </header>
+
+      <section id="overview" class="page-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> REGRESSION LAB <span class="version-tag">BETA</span></div>
+          <h1>Validate the change.<br><span>Protect what works.</span></h1>
+          <p>Compare behavior before and after a code change with repeatable edge-case tests.</p>
+        </div>
+        <div class="heading-actions">
+          <label class="select-wrap"><span class="sr-only">Choose demo</span>
+            <select id="demo-select" aria-label="Choose a demonstration example">
+              <option value="max">Maximum element</option>
+              <option value="binary">Binary search</option>
+              <option value="unique">Remove duplicates</option>
+            </select>
+          </label>
+          <button class="button button-quiet" id="load-demo-btn" type="button">Load demo</button>
+          <button class="button button-primary" id="run-btn" type="button"><span>▶</span> Run regression tests</button>
+        </div>
+      </section>
+
+      <section class="metrics-grid" aria-label="Test analytics">
+        <article class="metric-card"><div class="metric-top"><span>Total test cases</span><span class="metric-icon blue">▦</span></div><div class="metric-value" id="metric-total">—</div><div class="metric-note">In the current test suite</div></article>
+        <article class="metric-card"><div class="metric-top"><span>Passed on modified</span><span class="metric-icon green">✓</span></div><div class="metric-value" id="metric-passed">—</div><div class="metric-note">Match the expected output</div></article>
+        <article class="metric-card"><div class="metric-top"><span>Modified failures</span><span class="metric-icon red">!</span></div><div class="metric-value" id="metric-failed">—</div><div class="metric-note">Includes existing bugs</div></article>
+        <article class="metric-card risk-card"><div class="metric-top"><span>Regression risk</span><span class="metric-icon orange">↗</span></div><div class="metric-value" id="metric-risk">—<small>%</small></div><div class="risk-track"><span id="risk-bar"></span></div><div class="metric-note">Of previously passing tests</div></article>
+      </section>
+
+      <section class="analytics-grid">
+        <article class="panel success-panel">
+          <div class="panel-heading"><div><h2>Success rate</h2><p>Expected-output match by version</p></div><span class="panel-kicker">TEST HEALTH</span></div>
+          <div class="rate-row"><div class="rate-label"><span class="legend-dot original-dot"></span> Original code</div><strong id="original-rate">—</strong></div>
+          <div class="progress-track"><span id="original-bar" class="progress-fill original-fill"></span></div>
+          <div class="rate-row second-rate"><div class="rate-label"><span class="legend-dot modified-dot"></span> Modified code</div><strong id="modified-rate">—</strong></div>
+          <div class="progress-track"><span id="modified-bar" class="progress-fill modified-fill"></span></div>
+          <div class="success-foot"><span id="rate-summary">Run tests to calculate success rates.</span><span>100%</span></div>
+        </article>
+        <article class="panel run-panel">
+          <div class="panel-heading"><div><h2>Latest run</h2><p>Execution summary</p></div><span class="run-status" id="run-status"><i></i> NOT RUN</span></div>
+          <div class="run-details">
+            <div><span class="detail-icon">◷</span><span>Execution time</span><b id="execution-time">—</b></div>
+            <div><span class="detail-icon">⌁</span><span>Test cases run</span><b id="run-count">—</b></div>
+            <div><span class="detail-icon">◉</span><span>Worker timeout</span><b>2.0 sec</b></div>
+          </div>
+          <button id="export-btn" class="export-link" type="button">Export report <span>↓</span></button>
+        </article>
+      </section>
+
+      <section id="compare" class="panel editor-panel">
+        <div class="panel-heading editor-heading">
+          <div><div class="section-title"><span class="section-index">01</span><h2>Compare implementations</h2></div><p>Edit either version. Both must declare <code>function solution(...)</code>.</p></div>
+          <div class="editor-tools"><span class="language-pill"><i></i> JavaScript</span><span class="worker-pill">◈ isolated worker</span></div>
+        </div>
+        <div class="editor-grid">
+          <div class="editor-card">
+            <div class="editor-title"><span><i class="editor-dot original-editor-dot"></i> ORIGINAL CODE</span><span class="editor-caption">BASELINE</span></div>
+            <div class="editor-body"><div class="line-numbers" id="original-lines" aria-hidden="true"></div><pre class="code-highlight" id="original-highlight" aria-hidden="true"></pre><textarea id="original-code" aria-label="Original JavaScript code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+          </div>
+          <div class="editor-card modified-editor">
+            <div class="editor-title"><span><i class="editor-dot modified-editor-dot"></i> AI-MODIFIED CODE</span><span class="editor-caption">PROPOSED CHANGE</span></div>
+            <div class="editor-body"><div class="line-numbers" id="modified-lines" aria-hidden="true"></div><pre class="code-highlight" id="modified-highlight" aria-hidden="true"></pre><textarea id="modified-code" aria-label="AI-modified JavaScript code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+          </div>
+        </div>
+        <div class="editor-footer"><span><i class="tiny-lock">◆</i> Executed in a disposable Web Worker, not in this page</span><span id="editor-count">0 lines</span></div>
+      </section>
+
+      <section class="suite-row">
+        <div><div class="section-title"><span class="section-index">02</span><h2>Test suite <span class="suite-count" id="suite-count">0</span></h2></div><p>Generated checks and your own verification cases.</p></div>
+        <div class="suite-actions"><button class="button button-quiet" id="generate-btn" type="button"><span>✳</span> Generate edge cases</button><button class="button button-outline" id="add-test-btn" type="button"><span>＋</span> Add custom test</button></div>
+      </section>
+
+      <section id="results" class="panel results-panel">
+        <div class="panel-heading results-heading"><div><h2>Test results</h2><p id="results-caption">Run the suite to compare actual results against expected outputs.</p></div><div class="result-legend"><span><i class="legend-dot pass-dot"></i> Pass</span><span><i class="legend-dot regress-dot"></i> Regression</span><span><i class="legend-dot bug-dot"></i> Existing bug</span></div></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>CASE</th><th>INPUT</th><th>EXPECTED</th><th>ORIGINAL</th><th>MODIFIED</th><th>STATUS</th></tr></thead><tbody id="results-body"><tr class="empty-row"><td colspan="6"><span class="empty-symbol">⌁</span><b>Your test results will appear here</b><span>Run regression tests to see how each implementation behaves.</span></td></tr></tbody></table>
+        </div>
+        <div id="results-foot" class="results-foot"><span>Expected outputs are defined by the built-in reference behavior or supplied custom tests.</span><button id="rerun-btn" class="text-button" type="button">Rerun tests <span>↻</span></button></div>
+      </section>
+
+      <section id="insights" class="insights-grid">
+        <article class="panel insight-panel"><div class="panel-heading"><div><div class="section-title"><span class="section-index">03</span><h2>Rule-based insights</h2></div><p>Heuristics inspect supported code patterns; no AI model is used.</p></div><span class="rules-badge">STATIC RULES</span></div><div id="insights-list" class="insights-list"><div class="insight-empty">Run tests or edit code to inspect known bug patterns.</div></div></article>
+        <article class="panel fix-panel"><div class="fix-icon">✳</div><div class="fix-content"><span class="panel-kicker">SUPPORTED DEMO FIX</span><h2>Apply a verified fix</h2><p id="fix-description">Load a demo to see a minimal suggested fix for its known bug pattern.</p><div class="fix-actions"><button id="fix-btn" class="button button-primary" type="button" disabled>Apply suggested fix <span>→</span></button><span>Modifies only the right editor</span></div></div></article>
+      </section>
+
+      <footer class="page-footer"><span>CodeGuard <b>·</b> Local-first regression testing for JavaScript array functions</span><span>Inputs are not sent to a server</span></footer>
+    </main>
+  </div>
+
+  <dialog id="custom-dialog" class="custom-dialog">
+    <form id="custom-form" method="dialog">
+      <div class="dialog-head"><div><span class="panel-kicker">CUSTOM ASSERTION</span><h2>Add a test case</h2></div><button class="icon-button dialog-close" type="button" id="close-dialog" aria-label="Close dialog">×</button></div>
+      <p>Provide a JSON argument list for <code>solution(...args)</code>, plus the expected JSON output.</p>
+      <label for="custom-input">Arguments <span>JSON array</span></label>
+      <input id="custom-input" value="[[1, 2, 2, 3]]" required autocomplete="off">
+      <label for="custom-expected">Expected output <span>JSON value</span></label>
+      <input id="custom-expected" value="[1, 2, 3]" required autocomplete="off">
+      <div id="form-error" class="form-error" role="alert"></div>
+      <div class="dialog-actions"><button type="button" class="button button-quiet" id="cancel-dialog">Cancel</button><button type="submit" class="button button-primary">Add test case <span>＋</span></button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
